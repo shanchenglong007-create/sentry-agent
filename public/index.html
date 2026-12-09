@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentry Agent — Solana holding due diligence</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main>
+  <h1>Sentry Agent</h1>
+  <p class="sub">Autonomous due-diligence agent for Solana holdings. Paste a token mint or a wallet address — the agent pulls live CoinGecko data, checks trend + safety, and writes a sourced memo. It never trades.</p>
+
+  <section class="card">
+    <h2>Token memo</h2>
+    <div class="row">
+      <input id="mint" type="text" placeholder="Token mint, e.g. EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v (USDC)" spellcheck="false">
+      <button id="checkMint">Run memo</button>
+    </div>
+    <div class="row">
+      <input id="search" type="text" placeholder="Or search by name, e.g. BONK" spellcheck="false">
+      <button id="doSearch">Search</button>
+    </div>
+    <div id="searchResults"></div>
+  </section>
+
+  <section class="card">
+    <h2>Wallet overview</h2>
+    <div class="row">
+      <input id="wallet" type="text" placeholder="Wallet address (public address only — no signature in v0)" spellcheck="false">
+      <button id="checkWallet">Check wallet</button>
+    </div>
+    <p class="note">v0 placeholder: wallet sign-in (Solana signature login) is not wired yet, and PnL has no cost basis so it reports current value only. The wallet view uses only the public address.</p>
+  </section>
+
+  <section id="result" class="card hidden">
+    <div class="verdict"><span id="score"></span> <span id="verdictText"></span></div>
+    <div id="keyNumbers"></div>
+    <pre id="memo"></pre>
+    <div class="row">
+      <button id="copyMemo">Copy memo</button>
+      <span id="copyNote"></span>
+    </div>
+    <div id="sources"></div>
+  </section>
+
+  <section id="walletResult" class="card hidden">
+    <h2>Wallet holdings</h2>
+    <div id="walletBody"></div>
+  </section>
+
+  <p id="status" class="status"></p>
+
+  <section class="card">
+    <h2>How it decides</h2>
+    <ul>
+      <li>Trend: EMA20 vs EMA60 on hourly closes (GeckoTerminal OHLCV), volume confirmed when the latest hour is ≥ 1.2x the prior 20h average — the operator's live-system rule.</li>
+      <li>Safety: liquidity, pool age, mint/freeze authority, top-10 holder share, holder count, sell pressure, honeypot flag — from CoinGecko Token Info, cross-checked against Solana RPC.</li>
+      <li>Unknown means the check could not run — it never means safe. Unknowns cap the score at 79.</li>
+      <li>Suggested risk frame, not an order: hard stop −1.5%, trailing take-profit activates at +3%, sells on a 0.9% pullback.</li>
+    </ul>
+    <p class="note">Data: CoinGecko API. Not financial advice.</p>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

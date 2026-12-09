@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: sentry-agent
+    env: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: PORT
+        value: "10000"
+      # Optional: set COINGECKO_API_KEY and SOLANA_RPC_URL in the
+      # Render dashboard, never in this file.
